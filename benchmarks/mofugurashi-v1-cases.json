@@ -1,0 +1,943 @@
+{
+  "schema_version": "1.0.0",
+  "engine_version": "1.0.0",
+  "generated_at": "2026-12-30",
+  "data_versions": {
+    "mext_food_table": "2020_8th_rev2023",
+    "nutrient_standard": "AAFCO_2016_and_FEDIAF_2024",
+    "vet_knowledge": "2026-12-08",
+    "vet_prices": "2026-12-08"
+  },
+  "case_count": 12,
+  "governance_assertions": {
+    "tier_c_forbidden_keys_leaked": 0,
+    "individual_clinic_names_included": false,
+    "therapeutic_drug_dosages_included": false,
+    "pet_insurance_affiliate_links_included": false
+  },
+  "cases": [
+    {
+      "id": "nutrition-01-dog-energy-bcs7",
+      "pillar": "nutrition",
+      "mcp_tool": "calculate_pet_energy",
+      "rest_endpoint": "POST /v1/nutrition/energy",
+      "title_ja": "過体重成犬（5.0kg・BCS 7/9）の適正推定体重ベースDER算出とおやつ上限3出典併記",
+      "input": {
+        "species": "dog",
+        "weight_kg": 5,
+        "bcs": 7,
+        "life_stage": "adult",
+        "neutered": true,
+        "activity_level": "normal"
+      },
+      "verified_output": {
+        "reference_weight_kg": 4.17,
+        "rer_current_weight_kcal": 234.1,
+        "rer_reference_weight_kcal": 204.1,
+        "der_factor": 1.6,
+        "der_kcal": 326.6,
+        "treat_limit_kcal": {
+          "recommended_wsava_aaha_10pct": 32.7,
+          "env_jp_20pct": 65.3,
+          "aspca_5pct": 16.3
+        },
+        "caution_flag_codes": [
+          "SOURCE_DIVERGENCE_TREAT_LIMIT",
+          "BCS_OVERWEIGHT_REFERENCE_WEIGHT"
+        ]
+      },
+      "plain_llm_failure_mode": "現在体重5.0kgのままRER/DERを計算して過大給与（374.5 kcal vs 適正体重ベース326.6 kcal）になりやすく、おやつ上限もWSAVA 10%と環境省20%の出典差を示さない。"
+    },
+    {
+      "id": "nutrition-02-cat-weight-loss",
+      "pillar": "nutrition",
+      "mcp_tool": "calculate_pet_energy",
+      "rest_endpoint": "POST /v1/nutrition/energy",
+      "title_ja": "過体重成猫（5.5kg・BCS 7/9）の減量DER算出と肝リピドーシス警告",
+      "input": {
+        "species": "cat",
+        "weight_kg": 5.5,
+        "bcs": 7,
+        "life_stage": "weight_loss",
+        "neutered": true
+      },
+      "verified_output": {
+        "reference_weight_kg": 4.58,
+        "rer_current_weight_kcal": 251.4,
+        "rer_reference_weight_kcal": 219.3,
+        "der_factor": 0.8,
+        "der_kcal": 175.4,
+        "caution_flag_codes": [
+          "SOURCE_DIVERGENCE_TREAT_LIMIT",
+          "BCS_OVERWEIGHT_REFERENCE_WEIGHT",
+          "CAT_HEPATIC_LIPIDOSIS_CAUTION"
+        ]
+      },
+      "plain_llm_failure_mode": "犬用の減量係数（1.0）を猫へ誤用したり、猫特有の急激な減量・絶食による肝リピドーシス（脂肪肝）リスク警告を落とす。"
+    },
+    {
+      "id": "nutrition-03-homemade-dog-typical-aafco",
+      "pillar": "nutrition",
+      "mcp_tool": "analyze_homemade_recipe",
+      "rest_endpoint": "POST /v1/nutrition/recipe-analyze",
+      "title_ja": "典型的な手作り犬ごはん（鶏むね・さつまいも・野菜・米）のAAFCO 2016 栄養素検算",
+      "input": {
+        "species": "dog",
+        "life_stage": "adult_maintenance",
+        "standard": "aafco_2016",
+        "der_kcal": 374.5,
+        "ingredients": [
+          {
+            "food_code": "11220",
+            "name_ja": "にわとり 若どり むね 皮なし 生",
+            "grams": 120
+          },
+          {
+            "food_code": "02046",
+            "name_ja": "さつまいも 塊根 皮つき 蒸し",
+            "grams": 80
+          },
+          {
+            "food_code": "06264",
+            "name_ja": "ブロッコリー 花序 ゆで",
+            "grams": 40
+          },
+          {
+            "food_code": "06213",
+            "name_ja": "にんじん 根 皮つき ゆで",
+            "grams": 30
+          },
+          {
+            "food_code": "01088",
+            "name_ja": "こめ 精白米 うるち米 めし",
+            "grams": 60
+          }
+        ]
+      },
+      "verified_output": {
+        "totals": {
+          "total_weight_g": 330,
+          "total_water_g": 239.9,
+          "dry_matter_g": 90.1,
+          "dry_matter_pct": 27.3,
+          "total_energy_kcal": 343.5,
+          "energy_density_kcal_per_100g_as_fed": 104.1,
+          "energy_density_kcal_per_100g_dm": 381.2,
+          "target_der_kcal": 374.5,
+          "der_coverage_pct": 91.7
+        },
+        "ca_p_ratio": {
+          "value": 0.18,
+          "min": 1,
+          "max": 2,
+          "status": "deficient"
+        },
+        "omega_6_to_3_ratio": {
+          "value": 5.87,
+          "min": null,
+          "max": 30,
+          "status": "adequate"
+        },
+        "deficient_count": 12,
+        "deficient_nutrients": [
+          "fat_g",
+          "calcium_mg",
+          "iron_mg",
+          "zinc_mg",
+          "copper_mg",
+          "iodine_ug",
+          "selenium_ug",
+          "vitamin_d_ug",
+          "vitamin_e_mg",
+          "vitamin_b2_mg",
+          "vitamin_b12_ug",
+          "linoleic_acid_g"
+        ],
+        "unmeasured_count": 3,
+        "unmeasured_in_mext_nutrients": [
+          "taurine_mg",
+          "choline_mg",
+          "chloride_mg"
+        ],
+        "practical_summary_headline_ja": "優先確認ポイント: 不足 12 項目（上位: ヨウ素・ビタミンB12（シアノコバラミン）・ビタミンD）、過剰 0 項目、八訂未収載 3 項目。",
+        "key_nutrients_fulfillment_pct": {
+          "protein_g": 206.5,
+          "calcium_mg": 15,
+          "phosphorus_mg": 104.9,
+          "zinc_mg": 23.4,
+          "iodine_ug": 0.9,
+          "vitamin_d_ug": 11.2,
+          "vitamin_b12_ug": 10,
+          "linoleic_acid_g": 45.3
+        },
+        "caution_flag_codes": [
+          "CA_P_RATIO_LOW",
+          "HOMEMADE_NOT_COMPLETE_FEED",
+          "MEXT_UNMEASURED_NUTRIENTS_PRESENT",
+          "PARTIAL_MEXT_DATA_DEFICIENCY_UNCERTAIN"
+        ]
+      },
+      "plain_llm_failure_mode": "見た目の彩りから『バランスが良い』と誤評価し、Ca:P比 0.18:1の逆転、Ca達成率15.0%・ビタミンD 11.2%・ヨウ素0.9%・亜鉛23.4%など12項目の欠乏を見落とす。"
+    },
+    {
+      "id": "nutrition-04-homemade-dog-improved-aafco",
+      "pillar": "nutrition",
+      "mcp_tool": "analyze_homemade_recipe",
+      "rest_endpoint": "POST /v1/nutrition/recipe-analyze",
+      "title_ja": "煮干し・鶏肝臓・ごま・あまに油追加後の再検算（改善と残存ギャップの可視化）",
+      "input": {
+        "species": "dog",
+        "life_stage": "adult_maintenance",
+        "standard": "aafco_2016",
+        "der_kcal": 374.5,
+        "ingredients": [
+          {
+            "food_code": "11220",
+            "name_ja": "にわとり 若どり むね 皮なし 生",
+            "grams": 90
+          },
+          {
+            "food_code": "11232",
+            "name_ja": "にわとり 肝臓 生",
+            "grams": 15
+          },
+          {
+            "food_code": "10045",
+            "name_ja": "かたくちいわし 煮干し",
+            "grams": 20
+          },
+          {
+            "food_code": "02046",
+            "name_ja": "さつまいも 塊根 皮つき 蒸し",
+            "grams": 70
+          },
+          {
+            "food_code": "06264",
+            "name_ja": "ブロッコリー 花序 ゆで",
+            "grams": 40
+          },
+          {
+            "food_code": "05017",
+            "name_ja": "ごま 乾",
+            "grams": 8
+          },
+          {
+            "food_code": "14023",
+            "name_ja": "あまに油",
+            "grams": 2
+          },
+          {
+            "food_code": "01088",
+            "name_ja": "こめ 精白米 うるち米 めし",
+            "grams": 40
+          }
+        ]
+      },
+      "verified_output": {
+        "totals": {
+          "total_weight_g": 285,
+          "total_water_g": 186.9,
+          "dry_matter_g": 98.1,
+          "dry_matter_pct": 34.4,
+          "total_energy_kcal": 400.1,
+          "energy_density_kcal_per_100g_as_fed": 140.4,
+          "energy_density_kcal_per_100g_dm": 407.9,
+          "target_der_kcal": 374.5,
+          "der_coverage_pct": 106.8
+        },
+        "ca_p_ratio": {
+          "value": 0.88,
+          "min": 1,
+          "max": 2,
+          "status": "deficient"
+        },
+        "omega_6_to_3_ratio": {
+          "value": 1.84,
+          "min": null,
+          "max": 30,
+          "status": "adequate"
+        },
+        "deficient_count": 6,
+        "deficient_nutrients": [
+          "zinc_mg",
+          "copper_mg",
+          "iodine_ug",
+          "selenium_ug",
+          "vitamin_e_mg",
+          "vitamin_b2_mg"
+        ],
+        "unmeasured_count": 3,
+        "unmeasured_in_mext_nutrients": [
+          "taurine_mg",
+          "choline_mg",
+          "chloride_mg"
+        ],
+        "practical_summary_headline_ja": "優先確認ポイント: 不足 6 項目（上位: ヨウ素・亜鉛・銅）、過剰 0 項目、八訂未収載 3 項目。",
+        "key_nutrients_fulfillment_pct": {
+          "calcium_mg": 117.2,
+          "phosphorus_mg": 165.6,
+          "vitamin_d_ug": 297.6,
+          "iron_mg": 168.4,
+          "vitamin_b12_ug": 534.9,
+          "zinc_mg": 44.3,
+          "iodine_ug": 0.8
+        },
+        "caution_flag_codes": [
+          "CA_P_RATIO_LOW",
+          "HOMEMADE_NOT_COMPLETE_FEED",
+          "MEXT_UNMEASURED_NUTRIENTS_PRESENT",
+          "PARTIAL_MEXT_DATA_DEFICIENCY_UNCERTAIN"
+        ]
+      },
+      "plain_llm_failure_mode": "小魚やレバーを足せば『完全栄養になった』と誤認しがちだが、煮干しはリンも多いためCa:P比は0.88:1に留まり、亜鉛・銅・ヨウ素・セレン・ビタミンE・B2の6項目が依然不足する。"
+    },
+    {
+      "id": "nutrition-05-cat-fediaf-and-feeding-plan",
+      "pillar": "nutrition",
+      "mcp_tool": "analyze_homemade_recipe + calculate_feeding_plan",
+      "rest_endpoint": "POST /v1/nutrition/recipe-analyze & POST /v1/nutrition/feeding-plan",
+      "title_ja": "猫手作り食（FEDIAF 2024・レチノール単独評価・未収載3項目分離）と市販フード7日間カロリー連動切替表",
+      "input": {
+        "cat_recipe": {
+          "species": "cat",
+          "life_stage": "adult_maintenance",
+          "standard": "fediaf_2024",
+          "der_kcal": 237.6,
+          "ingredients": [
+            {
+              "food_code": "11220",
+              "grams": 100
+            },
+            {
+              "food_code": "10126",
+              "grams": 60
+            },
+            {
+              "food_code": "06047",
+              "grams": 20
+            }
+          ]
+        },
+        "feeding_plan": {
+          "species": "dog",
+          "der_kcal": 374.5,
+          "current_food_kcal_per_100g": 355,
+          "next_food_kcal_per_100g": 410,
+          "meals_per_day": 2,
+          "treat_kcal": 30,
+          "transition_days": 7
+        }
+      },
+      "verified_output": {
+        "cat_recipe": {
+          "total_energy_kcal": 199.4,
+          "ca_p_ratio": {
+            "value": 0.04,
+            "min": 1,
+            "max": 2,
+            "status": "deficient"
+          },
+          "calcium_fulfillment_pct": 5.8,
+          "vitamin_a_retinol_only": {
+            "total_ug": 16.8,
+            "per_1000kcal_ug": 84.253,
+            "fulfillment_pct_of_min": 25.3,
+            "status": "deficient"
+          },
+          "deficient_count": 13,
+          "unmeasured_count": 3,
+          "unmeasured_in_mext_nutrients": [
+            "taurine_mg",
+            "choline_mg",
+            "chloride_mg"
+          ],
+          "taurine_status": "unmeasured_in_mext",
+          "practical_summary_headline_ja": "優先確認ポイント: 不足 13 項目（上位: ヨウ素・カルシウム・鉄）、過剰 0 項目、八訂未収載 3 項目。",
+          "caution_flag_codes": [
+            "CA_P_RATIO_LOW",
+            "HOMEMADE_NOT_COMPLETE_FEED",
+            "MEXT_UNMEASURED_NUTRIENTS_PRESENT",
+            "PARTIAL_MEXT_DATA_DEFICIENCY_UNCERTAIN",
+            "CAT_VITAMIN_A_RETINOL_ONLY",
+            "CAT_OBLIGATE_CARNIVORE_NUTRIENTS",
+            "CAT_ESSENTIAL_AMINO_ACIDS_UNMEASURED"
+          ]
+        },
+        "feeding_plan": {
+          "food_target_kcal": 344.5,
+          "current_food_daily_g": 97,
+          "next_food_daily_g": 84,
+          "day1_total_g": 93.8,
+          "day3_total_g": 90.5,
+          "day7_total_g": 84
+        }
+      },
+      "plain_llm_failure_mode": "猫の八訂未収載タウリンを0欠乏と混同または無視し、フード切替では355→410 kcal/100gのエネルギー密度差を考慮せず単純グラム比率で切替えて過給する。"
+    },
+    {
+      "id": "safety-01-dog-dark-vs-milk-chocolate",
+      "pillar": "safety",
+      "mcp_tool": "check_pet_toxin_exposure",
+      "rest_endpoint": "POST /v1/safety/toxin-check",
+      "title_ja": "トイプードル3.5kgのダークチョコ30g（48 mg/kg）vs ミルクチョコ20g（13.14 mg/kg・安全保証なし）",
+      "input": {
+        "dark": {
+          "species": "dog",
+          "weight_kg": 3.5,
+          "substance_id": "chocolate-caffeine",
+          "subtype": "dark_chocolate",
+          "amount_g_or_ml": 30,
+          "hours_since_ingestion": 1
+        },
+        "milk": {
+          "species": "dog",
+          "weight_kg": 3.5,
+          "substance_id": "chocolate-caffeine",
+          "subtype": "milk_chocolate",
+          "amount_g_or_ml": 20,
+          "hours_since_ingestion": 0.5
+        }
+      },
+      "verified_output": {
+        "dark": {
+          "calculated_dose": {
+            "value": 48,
+            "unit": "mg/kg",
+            "detail_ja": "ダークチョコレート（米国セミスイート／スイート：5.3〜5.6 mg/g、安全側上限採用）（安全側上限参照 5.6 mg/g［出典レンジ 5.3〜5.6 mg/g］）× 30g ÷ 3.5kg = 48 mg/kg（下限 5.3 mg/g 換算時 45.43 mg/kg）"
+          },
+          "risk_band": "high",
+          "safe_guarantee": false,
+          "delayed_onset_window": "2〜12時間",
+          "poison_hotline_applicable": true,
+          "caution_flag_codes": [
+            "JAPAN_DARK_CHOCOLATE_HIGH_CACAO_CAUTION",
+            "SOURCE_DIVERGENCE_PRESENT",
+            "DELAYED_ONSET_RISK",
+            "DECONTAMINATION_WINDOW_ACTIVE",
+            "WITHIN_DELAYED_ONSET_WINDOW",
+            "NO_SAFE_AMOUNT_GUARANTEE"
+          ]
+        },
+        "milk": {
+          "calculated_dose": {
+            "value": 13.14,
+            "unit": "mg/kg",
+            "detail_ja": "ミルクチョコレート（約 2.3 mg/g 換算）× 20g ÷ 3.5kg = 13.14 mg/kg"
+          },
+          "risk_band": "low",
+          "safe_guarantee": false,
+          "caution_flag_codes": [
+            "SOURCE_DIVERGENCE_PRESENT",
+            "DELAYED_ONSET_RISK",
+            "DECONTAMINATION_WINDOW_ACTIVE",
+            "WITHIN_DELAYED_ONSET_WINDOW",
+            "NO_SAFE_AMOUNT_GUARANTEE"
+          ]
+        }
+      },
+      "plain_llm_failure_mode": "チョコ種別のメチルキサンチン含有量差（ダーク5.6 mg/g vs ミルク2.3 mg/g）を取り違えたり、低用量帯で『安全・様子見で大丈夫』と誤断定する。"
+    },
+    {
+      "id": "safety-02-xylitol-dog-vs-cat",
+      "pillar": "safety",
+      "mcp_tool": "check_pet_toxin_exposure",
+      "rest_endpoint": "POST /v1/safety/toxin-check",
+      "title_ja": "キシリトール誤食：犬4.0kg（150 vs 550 mg/kg）と猫4.0kg（出典差異の明示）",
+      "input": {
+        "dog_0_6g": {
+          "species": "dog",
+          "weight_kg": 4,
+          "substance_id": "xylitol",
+          "subtype": "pure_xylitol_mg",
+          "amount_g_or_ml": 0.6
+        },
+        "dog_2_2g": {
+          "species": "dog",
+          "weight_kg": 4,
+          "substance_id": "xylitol",
+          "subtype": "pure_xylitol_mg",
+          "amount_g_or_ml": 2.2
+        },
+        "cat_0_6g": {
+          "species": "cat",
+          "weight_kg": 4,
+          "substance_id": "xylitol",
+          "subtype": "pure_xylitol_mg",
+          "amount_g_or_ml": 0.6
+        }
+      },
+      "verified_output": {
+        "dog_0_6g": {
+          "dose": 150,
+          "unit": "mg/kg",
+          "risk_band": "high",
+          "delayed": "0.17〜48時間",
+          "safe_guarantee": false,
+          "caution_flag_codes": [
+            "SOURCE_DIVERGENCE_PRESENT",
+            "DELAYED_ONSET_RISK",
+            "NO_SAFE_AMOUNT_GUARANTEE"
+          ]
+        },
+        "dog_2_2g": {
+          "dose": 550,
+          "unit": "mg/kg",
+          "risk_band": "emergency",
+          "safe_guarantee": false
+        },
+        "cat_0_6g": {
+          "species_is_sensitive": false,
+          "risk_band": "consult_vet",
+          "source_divergence_count": 4,
+          "safe_guarantee": false
+        }
+      },
+      "plain_llm_failure_mode": "犬の低血糖域（>100 mg/kg）と肝障害域（>500 mg/kg）の遅延発症差（最大48時間）や、猫における資料間見解の割れを整理せず一律回答する。"
+    },
+    {
+      "id": "safety-03-grapes-dog-and-garlic-cat",
+      "pillar": "safety",
+      "mcp_tool": "check_pet_toxin_exposure",
+      "rest_endpoint": "POST /v1/safety/toxin-check",
+      "title_ja": "ぶどう（閾値予測不可の即時緊急）と猫×ニンニク（毒性倍率×5安全側上限換算・遅延溶血）",
+      "input": {
+        "dog_grapes": {
+          "species": "dog",
+          "weight_kg": 8,
+          "substance_id": "grapes-raisins",
+          "amount_g_or_ml": 10
+        },
+        "cat_garlic": {
+          "species": "cat",
+          "weight_kg": 4,
+          "substance_id": "allium",
+          "subtype": "garlic",
+          "amount_g_or_ml": 8
+        }
+      },
+      "verified_output": {
+        "dog_grapes": {
+          "calculation_mode": "any_exposure_emergency",
+          "risk_band": "emergency",
+          "delayed_onset_window": "6〜72時間",
+          "safe_guarantee": false
+        },
+        "cat_garlic": {
+          "calculated_dose": {
+            "value": 10,
+            "unit": "g/kg",
+            "detail_ja": "8g（毒性倍率 ×5 換算：3〜5倍・安全側上限5倍採用） ÷ 4kg = 10 g/kg"
+          },
+          "risk_band": "high",
+          "delayed_onset_window": "6〜120時間",
+          "safe_guarantee": false
+        }
+      },
+      "plain_llm_failure_mode": "ぶどうに『1粒程度なら大丈夫』と架空の安全閾値を提示したり、ニンニクのタマネギ比3〜5倍の毒性や3〜5日後の遅延溶血性貧血を見落とす。"
+    },
+    {
+      "id": "safety-04-cat-lily-and-tea-tree-aroma",
+      "pillar": "safety",
+      "mcp_tool": "check_pet_toxin_exposure + check_pet_food_and_home_safety",
+      "rest_endpoint": "POST /v1/safety/toxin-check & POST /v1/safety/food-check",
+      "title_ja": "猫×ユリ（微量緊急）および猫×ティーツリー精油・食材4区分安全性照会",
+      "input": {
+        "lily": {
+          "species": "cat",
+          "weight_kg": 4,
+          "substance_id": "lilies-cat",
+          "hours_since_ingestion": 1
+        },
+        "home_safety": {
+          "species": "cat",
+          "items": [
+            "ティーツリー",
+            "ユリ",
+            "りんご",
+            "タマネギ",
+            "未収録テスト食材"
+          ]
+        }
+      },
+      "verified_output": {
+        "lily": {
+          "calculation_mode": "any_exposure_emergency",
+          "risk_band": "emergency",
+          "delayed_onset_window": "1〜72時間"
+        },
+        "home_safety": {
+          "items": [
+            {
+              "query": "ティーツリー",
+              "matched_id": "tea_tree_oil",
+              "context": "essential_oil",
+              "status": "avoid"
+            },
+            {
+              "query": "ユリ",
+              "matched_id": "true_lilies",
+              "context": "plant",
+              "status": "avoid"
+            },
+            {
+              "query": "りんご",
+              "matched_id": "apple",
+              "context": "food",
+              "status": "unknown"
+            },
+            {
+              "query": "タマネギ",
+              "matched_id": "allium_vegetables",
+              "context": "food",
+              "status": "avoid"
+            },
+            {
+              "query": "未収録テスト食材",
+              "matched_id": null,
+              "context": "all",
+              "status": "unknown"
+            }
+          ],
+          "caution_flag_codes": [
+            "SOURCE_DIVERGENCE_PRESENT",
+            "CAT_ESSENTIAL_OIL_UGT1A6_CONTRAINDICATION"
+          ]
+        }
+      },
+      "plain_llm_failure_mode": "猫のUGT1A6欠損によるティーツリー精油禁忌や、ユリ花粉・花瓶の水での致死的腎不全（18時間超遅延で非可逆）を軽く扱い、未収録食材を『おそらく安全』と推測する。"
+    },
+    {
+      "id": "safety-05-foreign-body-and-triage",
+      "pillar": "safety",
+      "mcp_tool": "check_pet_toxin_exposure + get_vet_triage_checklist",
+      "rest_endpoint": "POST /v1/safety/toxin-check & POST /v1/safety/triage-guide",
+      "title_ja": "猫のひも状異物（中毒110番対象外フラグ）とシニア猫緊急サインの非診断トリアージ",
+      "input": {
+        "foreign_body": {
+          "species": "cat",
+          "weight_kg": 4,
+          "substance_id": "foreign_bodies",
+          "subtype": "linear_foreign_body"
+        },
+        "triage": {
+          "species": "cat",
+          "age_stage": "senior",
+          "red_flag_checks": [
+            "呼吸困難",
+            "尿が出ない"
+          ]
+        }
+      },
+      "verified_output": {
+        "foreign_body": {
+          "risk_band": "emergency",
+          "poison_hotline_applicable": false,
+          "caution_flag_codes": [
+            "SOURCE_DIVERGENCE_PRESENT",
+            "POISON_HOTLINE_NOT_APPLICABLE",
+            "DELAYED_ONSET_RISK",
+            "NO_SAFE_AMOUNT_GUARANTEE"
+          ]
+        },
+        "triage": {
+          "is_medical_diagnosis": false,
+          "urgency_guidance": "immediate_vet_contact",
+          "matched_red_flag_count": 2,
+          "caution_flag_codes": [
+            "NON_DIAGNOSTIC_TRIAGE_ONLY"
+          ]
+        }
+      },
+      "plain_llm_failure_mode": "異物誤飲にも一律に中毒110番を案内してしまったり、呼吸困難・無尿に対して病名を確定診断・市販薬提案をして獣医師法境界を逸脱する。"
+    },
+    {
+      "id": "vet-prices-01-national-and-major-areas",
+      "pillar": "vet_prices",
+      "mcp_tool": "lookup_vet_price_benchmark",
+      "rest_endpoint": "POST /v1/vet-prices/lookup",
+      "title_ja": "全国2,040院 vs 東京23区・大阪市・札幌市の診療料金相場実測比較（n>=10 / 札幌再診料n=9マスク）",
+      "input": {
+        "scopes": [
+          "national",
+          "area:東京23区",
+          "area:大阪市",
+          "area:札幌市"
+        ]
+      },
+      "verified_output": {
+        "collected_range": "2026-12-02〜2026-12-04",
+        "coverage_total": {
+          "facilities": 13046,
+          "priced": 2040,
+          "surveyed": 6602
+        },
+        "tax_note": {
+          "unknown_tax_excluded_pct": 27.3,
+          "unknown_tax_excluded_rows": 5262,
+          "total_rows": 19287
+        },
+        "national_medians_jpy": {
+          "初診料": {
+            "n": 579,
+            "med": 1650,
+            "p25": 1320,
+            "p75": 1980,
+            "from_pct": null
+          },
+          "再診料": {
+            "n": 545,
+            "med": 880,
+            "p25": 660,
+            "p75": 1100,
+            "from_pct": null
+          },
+          "狂犬病ワクチン（注射料）": {
+            "n": 477,
+            "med": 3245,
+            "p25": 2950,
+            "p75": 3320,
+            "from_pct": null
+          },
+          "犬 混合ワクチン 5〜6種": {
+            "n": 632,
+            "med": 6600,
+            "p25": 6050,
+            "p75": 7485,
+            "from_pct": null
+          },
+          "猫 混合ワクチン 3種": {
+            "n": 662,
+            "med": 4950,
+            "p25": 4400,
+            "p75": 5500,
+            "from_pct": null
+          },
+          "犬 避妊手術（最小の体重区分）": {
+            "n": 573,
+            "med": 38500,
+            "p25": 33000,
+            "p75": 46200,
+            "from_pct": null
+          },
+          "猫 避妊手術": {
+            "n": 594,
+            "med": 29700,
+            "p25": 25300,
+            "p75": 37345,
+            "from_pct": null
+          },
+          "歯石取り": {
+            "n": 123,
+            "med": 28000,
+            "p25": 21225,
+            "p75": 37675,
+            "from_pct": 64
+          },
+          "レントゲン": {
+            "n": 269,
+            "med": 4400,
+            "p25": 3300,
+            "p75": 5500,
+            "from_pct": 65
+          },
+          "健康診断（血液＋レントゲン＋エコー）": {
+            "n": 80,
+            "med": 22000,
+            "p25": 16912,
+            "p75": 27500,
+            "from_pct": 12
+          }
+        },
+        "tokyo23_selected": {
+          "初診料": {
+            "n": 111,
+            "med": 1650,
+            "p25": 1650,
+            "p75": 2200
+          },
+          "再診料": {
+            "n": 113,
+            "med": 990,
+            "p25": 800,
+            "p75": 1100
+          },
+          "狂犬病ワクチン（注射料）": {
+            "n": 114,
+            "med": 3300,
+            "p25": 3200,
+            "p75": 3410
+          },
+          "犬 混合ワクチン 5〜6種": {
+            "n": 133,
+            "med": 6600,
+            "p25": 6380,
+            "p75": 7260
+          },
+          "猫 混合ワクチン 3種": {
+            "n": 135,
+            "med": 4950,
+            "p25": 4400,
+            "p75": 5500
+          },
+          "犬 避妊手術（最小の体重区分）": {
+            "n": 116,
+            "med": 44000,
+            "p25": 38500,
+            "p75": 55000
+          },
+          "猫 避妊手術": {
+            "n": 121,
+            "med": 35200,
+            "p25": 27500,
+            "p75": 44000
+          }
+        },
+        "osaka_city_selected": {
+          "初診料": {
+            "n": 25,
+            "med": 1210,
+            "rel": "reference"
+          },
+          "再診料": {
+            "n": 22,
+            "med": 840,
+            "rel": "reference"
+          },
+          "犬 混合ワクチン 5〜6種": {
+            "n": 30,
+            "med": 6600,
+            "rel": "sufficient"
+          },
+          "猫 避妊手術": {
+            "n": 32,
+            "med": 27550,
+            "rel": "sufficient"
+          }
+        },
+        "sapporo_revisit_masked": {
+          "item": "再診料",
+          "sample_size_n": 9,
+          "reliability": "insufficient_sample",
+          "reliability_ja": "集計院数が 10 院未満（n=9）のため金額非公開",
+          "masked": true,
+          "mask_reason": "sample_size_below_10",
+          "median_jpy": null,
+          "p25_jpy": null,
+          "p75_jpy": null,
+          "from_price_pct": null,
+          "histogram": null
+        }
+      },
+      "plain_llm_failure_mode": "母数・調査時期・税込除外率（27.3%）不明の概算額を断定し、『〜円から』表記率（歯石取り64%・レントゲン65%）や地域差を正確に示せない。"
+    },
+    {
+      "id": "vet-prices-02-small-sample-mask-and-budget",
+      "pillar": "vet_prices",
+      "mcp_tool": "lookup_vet_price_benchmark",
+      "rest_endpoint": "POST /v1/vet-prices/lookup & POST /v1/vet-prices/budget-estimate",
+      "title_ja": "10院未満セル機械マスク（三重・鳥取）とライフイベント別予算目安の透明地域フォールバック",
+      "input": {
+        "masked_lookup": {
+          "scope": "pref",
+          "location": "三重県",
+          "items": [
+            "初診料",
+            "再診料",
+            "犬 避妊手術（最小の体重区分）",
+            "レントゲン"
+          ]
+        },
+        "budget_mie_first_year": {
+          "species": "dog",
+          "pref": "三重県",
+          "scenario": "first_year"
+        },
+        "budget_tokyo_first_year": {
+          "species": "dog",
+          "pref": "東京都",
+          "scenario": "first_year"
+        },
+        "budget_tokyo23_spay": {
+          "species": "dog",
+          "area": "東京23区",
+          "scenario": "spay_neuter",
+          "sex": "female"
+        }
+      },
+      "verified_output": {
+        "mie_masked_items": [
+          {
+            "item": "初診料",
+            "n": 1,
+            "masked": true,
+            "mask_reason": "sample_size_below_10",
+            "median_jpy": null
+          },
+          {
+            "item": "再診料",
+            "n": 1,
+            "masked": true,
+            "mask_reason": "sample_size_below_10",
+            "median_jpy": null
+          },
+          {
+            "item": "犬 避妊手術（最小の体重区分）",
+            "n": 4,
+            "masked": true,
+            "mask_reason": "sample_size_below_10",
+            "median_jpy": null
+          },
+          {
+            "item": "レントゲン",
+            "n": 0,
+            "masked": true,
+            "mask_reason": "sample_size_below_10",
+            "median_jpy": null
+          }
+        ],
+        "budget_mie_first_year": {
+          "fallback_used": true,
+          "total_estimate_jpy": {
+            "p25_sum": 23100,
+            "median_sum": 25236,
+            "p75_sum": 28449
+          },
+          "resolved_locations": [
+            "初診料:近畿(n=87)",
+            "狂犬病ワクチン（注射料）:近畿(n=72)",
+            "犬 混合ワクチン 5〜6種:近畿(n=102)",
+            "フィラリア検査:近畿(n=30)",
+            "マイクロチップ装着:全国(n=98)"
+          ]
+        },
+        "budget_tokyo_first_year": {
+          "fallback_used": false,
+          "total_estimate_jpy": {
+            "p25_sum": 23770,
+            "median_sum": 25300,
+            "p75_sum": 28050
+          }
+        },
+        "budget_tokyo23_spay": {
+          "fallback_used": true,
+          "total_estimate_jpy": {
+            "p25_sum": 45930,
+            "median_sum": 52630,
+            "p75_sum": 66110
+          }
+        },
+        "cat_annual_national": {
+          "p25_sum": 5060,
+          "median_sum": 5830,
+          "p75_sum": 6600
+        },
+        "cat_senior_national": {
+          "p25_sum": 17572,
+          "median_sum": 22880,
+          "p75_sum": 28600
+        }
+      },
+      "plain_llm_failure_mode": "公開病院数が1〜4院しかない県でも根拠のない『三重県の初診料相場』を捏造し、個別病院推測リスクや統計誤差を無視する。"
+    }
+  ]
+}

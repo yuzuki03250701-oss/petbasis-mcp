@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "petbasis": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://mcp.mofugurashi.com/mcp",
+        "--header",
+        "Authorization: Bearer ${PETBASIS_API_KEY}"
+      ],
+      "env": {
+        "PETBASIS_API_KEY": "mfg_live_REPLACE_WITH_YOUR_API_KEY"
+      }
+    }
+  }
+}
